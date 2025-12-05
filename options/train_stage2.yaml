@@ -1,0 +1,77 @@
+exp:
+  name: Stage2_DA_Adaptation
+  save_exp: True
+  bs: 4 
+  total_epochs: 100 # 报告建议 Stage 2 训练 100 epoch [cite: 136]
+  log_interval: 10
+  save_interval: 10
+  test_interval: 5
+  device: 0
+  
+model:
+  net:
+    type: ResNetACM
+    gt_ds: True
+    # 假设 DASeg_model 内部处理冻结逻辑，这里通过配置传参
+    freeze_shallow: True 
+
+  # 假设 DASeg_model 是您已实现的领域自适应模型封装类
+  type: DASeg_model 
+
+  optim:
+    type: AdamW
+    # Stage 2 差异化学习率配置 [cite: 133]
+    # 注意：具体实现需在 DASeg_model 中解析这些参数
+    backbone_lr: !!float 1e-4 
+    decoder_lr: !!float 1e-3 
+    weight_decay: !!float 1e-4
+    betas: [0.9, 0.999]
+  
+  # 损失函数配置 [cite: 134]
+  # 假设您已实现了 AdvLoss, CCALoss, STLoss 并注册到了 LOSS_REGISTRY
+  loss:
+    seg_loss:
+      type: Iou_loss 
+      weight: 1.0
+    adv_loss:
+      type: AdvLoss 
+      weight: 0.1
+    cca_loss:
+      type: CCALoss
+      weight: 0.5
+    st_loss:
+      type: STLoss 
+      weight: 1.0
+      params:
+        conf_thresh: 0.7
+        k_prompt: 3 # Quantity Prompt k值
+
+  lr:
+    warmup_iter: -1
+    scheduler:
+      type: CosineAnnealingLR
+      step_interval: iter
+      eta_min: !!float 1e-6
+
+dataset:
+  # 源域数据 (有标签) [cite: 12]
+  source:
+    type: Dataset_aug_bac
+    data_root: /data/disk4/hddaf/datasets/NUDT-SIRST/trainval
+    img_sz: 256 # 建议 256x256 
+  
+  # 目标域数据 (无标签，训练时只用 images)
+  target:
+    type: Dataset_aug_bac 
+    data_root: /media/data2/zhengshuchen/code/SIRST/trainval 
+    img_sz: 256
+
+  # 测试集 (通常使用目标域测试集)
+  test:
+    type: Dataset_test
+    data_root: /data/disk4/hddaf/datasets/NUDT-SIRST/test # 目标域测试集
+    img_sz: 256
+
+# 加载 Stage 1 预训练权重 [cite: 66]
+resume:
+  net_path: /data/disk4/hddaf/experiment/demo/20251205_093425/models/net_best_mean.pth

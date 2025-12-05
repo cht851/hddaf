@@ -1,0 +1,20 @@
+exp:
+#  save_dir:
+  bs: 4
+  device: 0
+
+model:
+  net:
+    type: ResNetACM
+    gt_ds: True
+
+
+dataset:
+  test:
+    type: Dataset_test
+    data_root: /data/disk4/hddaf/datasets/NUDT-SIRST/test
+    img_sz: 512
+    get_name: True
+
+resume:
+  net_path: /data/disk4/hddaf/experiment/demo/20251205_093425/models/net_best_mean.pth
