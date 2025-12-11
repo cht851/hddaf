@@ -39,7 +39,9 @@ class DASeg_model(Seg_model):
                 betas=(0.9, 0.999)
             )
         else:
-            print("Warning: 'AdvLoss' not found in loss_fn. DA training might fail.")
+            # 方案A (Uncertainty) 和 方案B (CopyPaste) 有时不需要 AdvLoss，这里仅做提示
+            # print("Warning: 'AdvLoss' not found in loss_fn. DA training might fail.")
+            pass
 
     def setup_optimizer(self):
         opt_optim = self.opt['model']['optim']
@@ -95,7 +97,6 @@ class DASeg_model(Seg_model):
                 count += 1
         
         # 2. 冻结所有 BN 层的统计量 (Running Stats)
-        # 因为 BS=4 时，Target 域的 BN 更新极其不稳定
         for m in net.modules():
             if isinstance(m, nn.BatchNorm2d):
                 m.eval() # 设为 eval 模式，停止更新 running_mean/var
@@ -108,7 +109,7 @@ class DASeg_model(Seg_model):
     def reset_batch_loss(self):
         self.batch_loss = {}
 
-def optimize_one_iter(self, source_data, target_data):
+    def optimize_one_iter(self, source_data, target_data):
         # 1. 解包 Source 数据
         img_s, mask_s = source_data
         
@@ -146,8 +147,7 @@ def optimize_one_iter(self, source_data, target_data):
                 self.net.train() 
                 
                 mc_preds = []
-                # 采样 3 次 (次数越多越准，但速度变慢。3-5次通常足够)
-                # 注意：这里只进行推理，不保存计算图，节省显存
+                # 采样 3 次
                 for _ in range(3): 
                     out = self.net(img_t)
                     if isinstance(out, (list, tuple)): 
@@ -160,11 +160,10 @@ def optimize_one_iter(self, source_data, target_data):
                 # 计算方差 (Variance) 作为不确定性指标
                 pred_var = preds_stack.var(dim=0) 
                 
-                # 归一化不确定性到 0-1 (方差越大，uncertainty越大)
-                # 加上 eps 防止除以 0
+                # 归一化不确定性到 0-1
                 uncertainty_map = pred_var / (pred_var.max() + 1e-6)
                 
-                # [可选] 恢复原来的模式 (虽然 optimize 本身就在 train 模式，但这行是保险)
+                # [可选] 恢复原来的模式
                 self.net.train()
         # ------------------------------------------------------------------
         
