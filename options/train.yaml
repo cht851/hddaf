@@ -1,12 +1,12 @@
 exp:
-  name: Stage1
+  name: Baseline
   save_exp: True
   bs: 4
   total_epochs: 100
   log_interval: 1
   save_interval: 10
   test_interval: 1
-  device: 0
+  device: 1
 model:
   net:
     type: ResNetACM
@@ -26,17 +26,6 @@ model:
     loss_2:
       type: Iou_loss
       weight: 1
-    # loss_3:
-    #   type: boundary
-    #   weight: 1
-    loss_adv:
-      type: AdvLoss
-      in_channels_list: [256, 512]
-      loss_weight: 0.1
-      alpha: 1.0
-    loss_cca:
-      type: CCALoss
-      weight: 1.0
   # resume_train: ~
   lr:
     warmup_iter: -1 # warmup to init_lr
@@ -51,12 +40,12 @@ dataset:
   name:
   train:
     type: Dataset_aug_bac
-    data_root: /data/disk4/hddaf/datasets/NUDT-SIRST/trainval
+    data_root: /data/disk4/hddaf/datasets/IRSTD-1K/trainval
     img_sz: 512
 
   test:
     type: Dataset_test
-    data_root: /data/disk4/hddaf/datasets/NUDT-SIRST/test
+    data_root: /data/disk4/hddaf/datasets/IRSTD-1K/test
     img_sz: 512
 
 resume:

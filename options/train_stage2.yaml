@@ -2,10 +2,10 @@ exp:
   name: Stage2_DA_Adaptation
   save_exp: True
   bs: 4 
-  total_epochs: 100 # 报告建议 Stage 2 训练 100 epoch [cite: 136]
-  log_interval: 10
+  total_epochs: 50 
+  log_interval: 1
   save_interval: 10
-  test_interval: 5
+  test_interval: 1
   device: 0
   
 model:
@@ -22,29 +22,28 @@ model:
     type: AdamW
     # Stage 2 差异化学习率配置 [cite: 133]
     # 注意：具体实现需在 DASeg_model 中解析这些参数
-    backbone_lr: !!float 1e-4 
-    decoder_lr: !!float 1e-3 
+    backbone_lr: !!float 1e-5 
+    decoder_lr: !!float 1e-4
     weight_decay: !!float 1e-4
     betas: [0.9, 0.999]
   
-  # 损失函数配置 [cite: 134]
-  # 假设您已实现了 AdvLoss, CCALoss, STLoss 并注册到了 LOSS_REGISTRY
   loss:
     seg_loss:
       type: Iou_loss 
       weight: 1.0
     adv_loss:
       type: AdvLoss 
-      weight: 0.1
+      weight: 0.05
+      loss_weight: 1.0
     cca_loss:
       type: CCALoss
       weight: 0.5
-    st_loss:
-      type: STLoss 
-      weight: 1.0
-      params:
-        conf_thresh: 0.7
-        k_prompt: 3 # Quantity Prompt k值
+    # st_loss:
+    #   type: STLoss 
+    #   weight: 0.1
+    #   quantity_k: 3 # Quantity Prompt k值
+    #   lcm_ksize: 7 
+    #   point_radius: 3
 
   lr:
     warmup_iter: -1
@@ -58,20 +57,20 @@ dataset:
   source:
     type: Dataset_aug_bac
     data_root: /data/disk4/hddaf/datasets/NUDT-SIRST/trainval
-    img_sz: 256 # 建议 256x256 
+    img_sz: 512 
   
   # 目标域数据 (无标签，训练时只用 images)
   target:
     type: Dataset_aug_bac 
-    data_root: /media/data2/zhengshuchen/code/SIRST/trainval 
-    img_sz: 256
+    data_root: /data/disk4/hddaf/datasets/IRSTD-1K/trainval
+    img_sz: 512
 
   # 测试集 (通常使用目标域测试集)
   test:
     type: Dataset_test
-    data_root: /data/disk4/hddaf/datasets/NUDT-SIRST/test # 目标域测试集
-    img_sz: 256
+    data_root: /data/disk4/hddaf/datasets/IRSTD-1K/test # 目标域测试集
+    img_sz: 512
 
 # 加载 Stage 1 预训练权重 [cite: 66]
 resume:
-  net_path: /data/disk4/hddaf/experiment/demo/20251205_093425/models/net_best_mean.pth
+  net_path: /data/disk4/hddaf/experiment/Stage1/20251205_093425/models/net_best_mean.pth
