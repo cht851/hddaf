@@ -202,7 +202,7 @@ class STLoss(nn.Module):
         
         B, C, H, W = score_maps.size()
         pseudo_masks = torch.zeros_like(pred_probs)
-        min_score_threshold = 0.3 
+        min_score_threshold = 0.05 
         
         for i in range(B):
             if self.k <= 0: continue

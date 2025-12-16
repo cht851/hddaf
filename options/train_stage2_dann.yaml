@@ -1,0 +1,72 @@
+exp:
+  name: Stage2_DANN_NUST
+  save_exp: True
+  bs: 4 
+  total_epochs: 100 
+  log_interval: 1
+  save_interval: 10
+  test_interval: 1
+  device: 1
+  
+model:
+  net:
+    type: ResNetACM
+    gt_ds: True
+    # 假设 DASeg_model 内部处理冻结逻辑，这里通过配置传参
+    freeze_shallow: True 
+    dropout_p: 0.5
+
+  adda: False
+  # 假设 DASeg_model 是您已实现的领域自适应模型封装类
+  type: DASeg_model 
+
+  adda: False
+
+  optim:
+    type: AdamW
+    # Stage 2 差异化学习率配置 [cite: 133]
+    # 注意：具体实现需在 DASeg_model 中解析这些参数
+    backbone_lr: !!float 1e-5 
+    decoder_lr: !!float 1e-4
+    weight_decay: !!float 1e-4
+    betas: [0.9, 0.999]
+  
+  loss:
+    seg_loss:
+      type: Iou_loss 
+      weight: 1.0
+    adv_loss:
+      type: AdvLoss 
+      weight: 0.1
+      loss_weight: 1.0
+
+  lr:
+      warmup_iter: -1  # 或者设为 500，给一点预热
+      scheduler:
+        type: Poly
+        step_interval: iter
+        power: 0.9      # 经典参数
+        eta_min: !!float 1e-6
+
+dataset:
+  # 源域数据 (有标签) [cite: 12]
+  source:
+    type: Dataset_aug_bac
+    data_root: /data/disk4/hddaf/datasets/NUDT-SIRST/trainval
+    img_sz: 512 
+  
+  # 目标域数据 (无标签，训练时只用 images)
+  target:
+    type: Dataset_aug_bac 
+    data_root: /data/disk4/hddaf/datasets/NUST-SIRST/trainval
+    img_sz: 512
+
+  # 测试集 (通常使用目标域测试集)
+  test:
+    type: Dataset_test
+    data_root: /data/disk4/hddaf/datasets/NUST-SIRST/test # 目标域测试集
+    img_sz: 512
+
+# 加载 Stage 1 预训练权重 [cite: 66]
+resume:
+  net_path: /data/disk4/hddaf/experiment/Stage1-NUDT/20251212_141024/models/net_best_norm.pth

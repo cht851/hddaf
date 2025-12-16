@@ -1,8 +1,8 @@
 exp:
-  name: Stage2_DA_Adaptation
+  name: Stage2_DA_NUAA
   save_exp: True
   bs: 4 
-  total_epochs: 50 
+  total_epochs: 100 
   log_interval: 1
   save_interval: 10
   test_interval: 1
@@ -18,13 +18,15 @@ model:
   # 假设 DASeg_model 是您已实现的领域自适应模型封装类
   type: DASeg_model 
 
+  adda: False
+
   optim:
     type: AdamW
     # Stage 2 差异化学习率配置 [cite: 133]
     # 注意：具体实现需在 DASeg_model 中解析这些参数
-    backbone_lr: !!float 1e-5 
-    decoder_lr: !!float 1e-4
-    weight_decay: !!float 1e-4
+    backbone_lr: !!float 5e-6 
+    decoder_lr: !!float 5e-5
+    weight_decay: !!float 5e-5
     betas: [0.9, 0.999]
   
   loss:
@@ -33,17 +35,17 @@ model:
       weight: 1.0
     adv_loss:
       type: AdvLoss 
-      weight: 0.05
+      weight: 0.1
       loss_weight: 1.0
     cca_loss:
       type: CCALoss
-      weight: 0.5
-    # st_loss:
-    #   type: STLoss 
-    #   weight: 0.1
-    #   quantity_k: 3 # Quantity Prompt k值
-    #   lcm_ksize: 7 
-    #   point_radius: 3
+      weight: 0.1
+    st_loss:
+      type: STLoss 
+      weight: 1.0
+      quantity_k: 3 # Quantity Prompt k值
+      lcm_ksize: 7 
+      point_radius: 3
 
   lr:
     warmup_iter: -1
@@ -58,19 +60,30 @@ dataset:
     type: Dataset_aug_bac
     data_root: /data/disk4/hddaf/datasets/NUDT-SIRST/trainval
     img_sz: 512 
+
+    fda:
+      enable: True
+      # 指定 FDA 参考的目标域图片路径 (通常就是目标域的 trainval/images)
+      target_root: /data/disk4/hddaf/datasets/NUAA-SIRST/trainval/images
+      beta: 0.005  # 频谱替换窗口大小 (0.01 ~ 0.05 推荐)
+
+    soft_paste:
+      enable: True
+      p: 0.5          
+      num_copies: [1, 1] 
   
   # 目标域数据 (无标签，训练时只用 images)
   target:
     type: Dataset_aug_bac 
-    data_root: /data/disk4/hddaf/datasets/IRSTD-1K/trainval
+    data_root: /data/disk4/hddaf/datasets/NUAA-SIRST/trainval
     img_sz: 512
 
   # 测试集 (通常使用目标域测试集)
   test:
     type: Dataset_test
-    data_root: /data/disk4/hddaf/datasets/IRSTD-1K/test # 目标域测试集
+    data_root: /data/disk4/hddaf/datasets/NUAA-SIRST/test # 目标域测试集
     img_sz: 512
 
 # 加载 Stage 1 预训练权重 [cite: 66]
 resume:
-  net_path: /data/disk4/hddaf/experiment/Stage1/20251205_093425/models/net_best_mean.pth
+  net_path: /data/disk4/hddaf/experiment/Stage1-NUDT/20251212_141024/models/net_best_norm.pth
