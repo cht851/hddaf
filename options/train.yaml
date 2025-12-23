@@ -40,7 +40,7 @@ dataset:
   name:
   train:
     type: Dataset_aug_bac
-    data_root: /data/disk4/hddaf/datasets/IRSTD-1K/trainval
+    data_root: /data/disk4/hddaf/datasets/NUDT-SIRST/trainval
     img_sz: 512
 
   test:

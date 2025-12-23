@@ -1,0 +1,30 @@
+exp:
+  name: ResNetACM_IRSTD
+  device: 0
+  bs: 4
+  perplexity: 30 # t-SNE 关键超参数，通常在 5-50 之间
+
+model:
+  net:
+    type: ResNetACM
+    gt_ds: True
+    dropout_p: 0.0 # 可视化时建议关闭随机性
+
+dataset:
+  # 源域数据集（Sim）
+  source:
+    type: Dataset_test
+    data_root: /data/disk4/hddaf/datasets/NUDT-SIRST/test
+    img_sz: 512
+  
+  # 目标域数据集（Real）
+  target:
+    type: Dataset_test
+    data_root: /data/disk4/hddaf/datasets/IRSTD-1K/test
+    img_sz: 512
+
+resume:
+  # 在此指定要可视化的模型权重路径
+  # 若要画“适配前”图，填 Stage 1 的权重
+  # 若要画“适配后”图，填 Stage 2 的权重
+  net_path: /data/disk4/hddaf/experiment/Stage1-NUDT/20251212_141024/models/net_best_mean.pth

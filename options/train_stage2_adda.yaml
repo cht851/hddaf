@@ -1,5 +1,5 @@
 exp:
-  name: Stage2_ADDA_NUAA
+  name: Stage2_ADDA_NUST
   save_exp: True
   bs: 4 
   total_epochs: 100
@@ -54,13 +54,13 @@ dataset:
   # 目标域数据 (无标签，训练时只用 images)
   target:
     type: Dataset_aug_bac 
-    data_root: /data/disk4/hddaf/datasets/NUAA-SIRST/trainval
+    data_root: /data/disk4/hddaf/datasets/NUST-SIRST/trainval
     img_sz: 512
 
   # 测试集 (通常使用目标域测试集)
   test:
     type: Dataset_test
-    data_root: /data/disk4/hddaf/datasets/NUAA-SIRST/test # 目标域测试集
+    data_root: /data/disk4/hddaf/datasets/NUST-SIRST/test # 目标域测试集
     img_sz: 512
 
 # 加载 Stage 1 预训练权重 [cite: 66]
