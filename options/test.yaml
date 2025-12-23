@@ -1,6 +1,6 @@
 exp:
 #  save_dir:
-  name: ResNetACM_NUDT_to_IRSTD1K
+  name: DANN_NUDT_to_IRSTD1K
   bs: 4
   device: 0
 
@@ -18,4 +18,4 @@ dataset:
     get_name: True
 
 resume:
-  net_path: experiment/Stage1-NUDT/20251212_141024/models/net_best_norm.pth
+  net_path: /data/disk4/hddaf/experiment/Stage2_DANN_IRSTD/20251213_061431/models/net_best_mean.pth
